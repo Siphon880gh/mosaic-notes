@@ -7,7 +7,7 @@ var TOUR_STEPS = [
     {
         selector: "#btn-new-text-card",
         title: "New text card",
-        body: "This adds a box. Open and Print sit beside it. Everything else waits under More."
+        body: "This adds a box. Open, Print, Colors, and Layout sit beside it. Everything else waits under More."
     },
     {
         selector: "main.grid .grid-item",
@@ -22,7 +22,7 @@ var TOUR_STEPS = [
     {
         selector: "#btn-more-options",
         title: "More stays closed until you need it",
-        body: "Write, cards, layout, and style are grouped inside. Open one group at a time. The panel opens to the left."
+        body: "Write, cards, and style are grouped inside. Open one group at a time. The panel opens to the left."
     }
 ];
 
