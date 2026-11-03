@@ -80,6 +80,13 @@
         <button type="button" id="btn-print" class="btn-quiet" data-app-shortcut="P" aria-keyshortcuts="P" onclick="window.print()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-print"></use></svg><span class="app-nav__label">Print</span><span class="app-nav__shortcut" aria-hidden="true">P</span></button>
         <button type="button" id="btn-card-colors" class="btn-quiet" data-app-shortcut="C" aria-keyshortcuts="C" title="Choose card colors · ⌘⇧↑/↓ cycles" onclick="openCardColorSwitch()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-colors"></use></svg><span class="app-nav__label">Colors</span><span class="app-nav__shortcut" aria-hidden="true">C</span></button>
         <div class="tool-drawer">
+            <button type="button" class="btn-quiet drawer-toggle" id="btn-layout" data-app-shortcut="L" aria-keyshortcuts="L" aria-expanded="false" aria-controls="drawer-layout" onclick="toggleDrawer('drawer-layout')"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-layout"></use></svg><span class="app-nav__label">Layout</span><span class="app-nav__shortcut" aria-hidden="true">L</span></button>
+            <div id="drawer-layout" class="drawer-panel" hidden>
+                <button type="button" class="drawer-action" onclick="changeBoxModeVisual()">Box mode: <span id="box-mode-label">Plain</span></button>
+                <button type="button" class="drawer-action" onclick="changePageView()">Page view: <span id="page-view-label">Printing paper</span></button>
+            </div>
+        </div>
+        <div class="tool-drawer">
             <button type="button" class="btn-quiet drawer-toggle" id="btn-more-options" data-app-shortcut="M" aria-keyshortcuts="M" aria-expanded="false" aria-controls="drawer-more" onclick="toggleDrawer('drawer-more')"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-more"></use></svg><span class="app-nav__label">More</span><span class="app-nav__shortcut" aria-hidden="true">M</span></button>
             <div id="drawer-more" class="drawer-panel" hidden>
                 <div class="drawer-group">
@@ -95,13 +102,6 @@
                         <button type="button" class="drawer-action" onclick="deleteLastBox()">Delete box</button>
                         <button type="button" class="drawer-action" onclick="clearCanvas()">Clear canvas</button>
                         <button type="button" class="drawer-action" onclick="resetCanvas()">Reset canvas</button>
-                    </div>
-                </div>
-                <div class="drawer-group">
-                    <button type="button" class="drawer-heading-btn" aria-expanded="false" onclick="toggleDrawerGroup(this)"><span class="drawer-heading-label"><span class="fa-solid fa-table-cells" aria-hidden="true"></span>Layout</span></button>
-                    <div class="drawer-group-body" hidden>
-                        <button type="button" class="drawer-action" onclick="changeBoxModeVisual()">Box mode: <span id="box-mode-label">Plain</span></button>
-                        <button type="button" class="drawer-action" onclick="changePageView()">Page view: <span id="page-view-label">Printing paper</span></button>
                     </div>
                 </div>
                 <div class="drawer-group">
