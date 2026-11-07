@@ -967,7 +967,50 @@ button:disabled {
 .color-swatch { width: 42px; height: 42px; padding: 0; background: var(--swatch); border: 2px solid transparent; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(28,25,21,.22); cursor: pointer; }
 .color-swatch:hover, .color-swatch:focus-visible { transform: scale(1.08); }
 .color-swatch.is-selected { border-color: #1c1915; box-shadow: 0 0 0 3px #f7f4ee, 0 0 0 5px #166534; }
-.color-dialog__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.color-dialog__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.palette-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.btn-quiet.is-selected { background: #1c1915; color: #f7f4ee; border-color: #1c1915; }
+.btn-quiet.is-selected:hover, .btn-quiet.is-selected:focus-visible { background: #1c1915; color: #f7f4ee; }
+.palette-board { font-size: 0; }
+.palette-tile {
+    display: inline-block;
+    width: calc(50% - 8px);
+    margin: 0 8px 8px 0;
+    padding: 12px;
+    vertical-align: top;
+    background: #fffdf8;
+    color: #1c1915;
+    border: 1px solid rgba(28, 25, 21, 0.28);
+    border-radius: 6px;
+    box-sizing: border-box;
+    cursor: move;
+    font-size: 15px;
+}
+.palette-tile:hover { border-color: #166534; }
+.palette-tile__name { display: block; margin-bottom: 8px; font-weight: 700; line-height: 1.3; }
+.palette-tile__swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+.palette-tile__swatches i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(28, 25, 21, 0.22); }
+.palette-tile--placeholder {
+    visibility: visible !important;
+    border-style: dashed;
+    background: rgba(22, 101, 52, 0.06);
+}
+.palette-tile--placeholder * { visibility: hidden; }
+.palette-tile.ui-sortable-helper,
+.palette-board--free .palette-tile.ui-draggable-dragging { box-shadow: 0 10px 24px rgba(28, 25, 21, 0.18); }
+.palette-board--free {
+    position: relative;
+    border: 1px dashed rgba(28, 25, 21, 0.28);
+    border-radius: 6px;
+    background: rgba(255, 253, 248, 0.72);
+    font-size: 15px;
+}
+.palette-board--free .palette-tile {
+    position: absolute;
+    display: block;
+    width: 148px;
+    margin: 0;
+}
 .sequence-editor { padding: 14px 0; border-top: 1px solid rgba(28,25,21,.16); }
 .sequence-editor:first-child { border-top: 0; padding-top: 0; }
 .sequence-editor__head { display: flex; align-items: end; gap: 10px; }

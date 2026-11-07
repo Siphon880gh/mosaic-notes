@@ -529,6 +529,8 @@ function hideShortcutPanel() {
  * sequence id and their current color index, so changing a sequence updates
  * every card that uses it. */
 const COLOR_SEQUENCE_STORAGE_KEY = "mosaic_notes___color_sequences";
+const PALETTE_ORDER_STORAGE_KEY = "mosaic_notes___palette_order";
+const PALETTE_FREE_STORAGE_KEY = "mosaic_notes___palette_free";
 const DEFAULT_COLOR_SEQUENCES = [{
     id: "default",
     name: "Mosaic",
@@ -660,6 +662,7 @@ function cycleCardColor(direction) {
 }
 
 function closeColorDialog() {
+    destroyPaletteRearrange();
     window.pendingConfirmAction = null;
     const dialog = document.getElementById("color-dialog");
     dialog.hidden = true;
@@ -668,6 +671,7 @@ function closeColorDialog() {
 }
 
 function openColorDialog(html, keyHandler) {
+    destroyPaletteRearrange();
     const dialog = document.getElementById("color-dialog");
     document.getElementById("color-dialog-content").innerHTML = html;
     dialog.hidden = false;
@@ -738,28 +742,227 @@ function renderCardColorChoices(sequenceId, selectedIndex) {
 
 function openColorSequenceSettings() {
     const sequences = getColorSequences();
+    const mode = window.paletteSettingsMode === "free" ? "free" : (window.paletteSettingsMode === "rearrange" ? "rearrange" : "edit");
+    const freeLayout = mode === "free" ? getFreePaletteLayout() : null;
+    const body = mode === "edit"
+        ? `<div id="sequence-editor">${sequences.map(sequence => renderSequenceEditor(sequence, sequences.length)).join("")}</div>`
+        : `<div id="palette-board" class="palette-board${mode === "free" ? " palette-board--free" : ""}" role="list" aria-label="${mode === "free" ? "Palettes, drag anywhere" : "Palettes, drag to rearrange"}" style="${mode === "free" ? "height:" + freeBoardHeight(sequences, freeLayout) + "px" : ""}">${sequences.map(sequence => renderPaletteTile(sequence, freeLayout && freeLayout[sequence.id])).join("")}</div>`;
+    const lede = mode === "free"
+        ? "Drag a palette anywhere. It stays where you release it. New palettes start at the top left, on the top layer."
+        : (mode === "rearrange"
+            ? "Drag a palette until it snaps into place. This order stays after a refresh, a return to this page, or switching away and back. New palettes sit at the end."
+            : "These sequences are available to every card in the app.");
     openColorDialog(`
         <h2 id="color-dialog-title">Color sequences</h2>
-        <p class="color-dialog__lede">These sequences are available to every card in the app.</p>
-        <div id="sequence-editor">${sequences.map((sequence, index) => renderSequenceEditor(sequence, index)).join("")}</div>
-        <div class="color-dialog__actions"><button type="button" class="btn-quiet" onclick="addColorSequence()">Add sequence</button><button type="button" class="btn-ink" onclick="closeColorDialog()">Done</button></div>`, null);
+        <p class="color-dialog__lede">${lede}</p>
+        ${body}
+        <div class="palette-modes" role="group" aria-label="Palette mode">
+            <button type="button" class="btn-quiet ${mode === "edit" ? "is-selected" : ""}" aria-pressed="${mode === "edit"}" onclick="setPaletteSettingsMode('edit')">Edit</button>
+            <button type="button" class="btn-quiet ${mode === "rearrange" ? "is-selected" : ""}" aria-pressed="${mode === "rearrange"}" onclick="setPaletteSettingsMode('rearrange')">Rearrange</button>
+            <button type="button" class="btn-quiet ${mode === "free" ? "is-selected" : ""}" aria-pressed="${mode === "free"}" onclick="setPaletteSettingsMode('free')">Rearrange freely</button>
+        </div>
+        <div class="color-dialog__actions">
+            <button type="button" class="btn-quiet" onclick="addColorSequence()">Add sequence</button>
+            <button type="button" class="btn-ink" onclick="closeColorDialog()">Done</button>
+        </div>`, null);
+    if (mode === "rearrange") initPaletteRearrange();
+    if (mode === "free") initPaletteFreeDrag();
 }
 
-function renderSequenceEditor(sequence, index) {
-    return `<section class="sequence-editor" data-sequence-index="${index}">
-        <div class="sequence-editor__head"><label class="color-dialog__label">Name <input class="sequence-name" value="${escapeHtml(sequence.name)}" onchange="updateSequenceName(${index}, this.value)"></label>${index ? `<button type="button" class="btn-link-danger" onclick="deleteColorSequence(${index})">Delete</button>` : ""}</div>
-        <div class="sequence-editor__colors">${sequence.colors.map((color, colorIndex) => `<label class="sequence-color"><input type="color" value="${color}" onchange="updateSequenceColor(${index}, ${colorIndex}, this.value)"><button type="button" aria-label="Remove ${color}" onclick="deleteSequenceColor(${index}, ${colorIndex})">×</button></label>`).join("")}<button type="button" class="add-color" onclick="addSequenceColor(${index})">+</button></div>
+function renderSequenceEditor(sequence, total) {
+    const canDelete = total > 1;
+    return `<section class="sequence-editor" data-sequence-id="${escapeHtml(sequence.id)}">
+        <div class="sequence-editor__head"><label class="color-dialog__label">Name <input class="sequence-name" value="${escapeHtml(sequence.name)}" onchange="updateSequenceName('${sequence.id}', this.value)"></label>${canDelete ? `<button type="button" class="btn-link-danger" onclick="deleteColorSequence('${sequence.id}')">Delete</button>` : ""}</div>
+        <div class="sequence-editor__colors">${sequence.colors.map((color, colorIndex) => `<label class="sequence-color"><input type="color" value="${color}" onchange="updateSequenceColor('${sequence.id}', ${colorIndex}, this.value)"><button type="button" aria-label="Remove ${color}" onclick="deleteSequenceColor('${sequence.id}', ${colorIndex})">×</button></label>`).join("")}<button type="button" class="add-color" onclick="addSequenceColor('${sequence.id}')">+</button></div>
     </section>`;
 }
 
+function renderPaletteTile(sequence, spot) {
+    const swatches = sequence.colors.map(color => `<i style="background:${escapeHtml(color)}"></i>`).join("");
+    const place = spot ? ` style="left:${Math.max(0, Math.round(spot.x))}px;top:${Math.max(0, Math.round(spot.y))}px;z-index:${spot.z || 1}"` : "";
+    return `<div class="palette-tile" role="listitem" aria-label="Drag ${escapeHtml(sequence.name)}" data-sequence-id="${escapeHtml(sequence.id)}"${place}><span class="palette-tile__name">${escapeHtml(sequence.name)}</span><span class="palette-tile__swatches" aria-hidden="true">${swatches}</span></div>`;
+}
+
+function setPaletteSettingsMode(mode) {
+    const next = mode === "free" ? "free" : (mode === "rearrange" ? "rearrange" : "edit");
+    if (next === "rearrange") appendNewPalettesToEnd();
+    if (next === "free") placeNewPalettesFreely();
+    window.paletteSettingsMode = next;
+    openColorSequenceSettings();
+}
+
+function getArrangedPaletteIds() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PALETTE_ORDER_STORAGE_KEY));
+        if (Array.isArray(saved)) return saved.filter(id => typeof id === "string");
+    } catch (error) { /* No saved arrangement yet. */ }
+    return [];
+}
+
+function rememberPaletteOrder(sequences) {
+    localStorage.setItem(PALETTE_ORDER_STORAGE_KEY, JSON.stringify(sequences.map(sequence => sequence.id)));
+}
+
+function paletteCreatedAt(sequence) {
+    const match = /^sequence-(\d+)$/.exec(sequence.id);
+    return match ? parseInt(match[1], 10) : 0;
+}
+
+/* Palettes created since the last snapped arrangement are added after it,
+ * oldest first, so the newest one is at the end. */
+function appendNewPalettesToEnd() {
+    const sequences = getColorSequences();
+    const arranged = getArrangedPaletteIds();
+    if (!arranged.length) {
+        rememberPaletteOrder(sequences);
+        return;
+    }
+    const byId = new Map(sequences.map(sequence => [sequence.id, sequence]));
+    const fresh = sequences.filter(sequence => arranged.indexOf(sequence.id) === -1);
+    fresh.sort((a, b) => paletteCreatedAt(a) - paletteCreatedAt(b));
+    const kept = arranged.map(id => byId.get(id)).filter(Boolean);
+    const next = kept.concat(fresh);
+    const changed = next.length !== sequences.length || next.some((sequence, index) => sequence.id !== sequences[index].id);
+    if (changed) saveColorSequences(next);
+    rememberPaletteOrder(next);
+}
+
+function getFreePaletteLayout() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PALETTE_FREE_STORAGE_KEY));
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) return saved;
+    } catch (error) { /* No free arrangement yet. */ }
+    return {};
+}
+
+function saveFreePaletteLayout(layout) {
+    localStorage.setItem(PALETTE_FREE_STORAGE_KEY, JSON.stringify(layout));
+}
+
+function highestPaletteLayer(layout) {
+    return Object.keys(layout).reduce((max, id) => Math.max(max, layout[id] && layout[id].z || 0), 0);
+}
+
+function freeBoardHeight(sequences, layout) {
+    let lowest = 200;
+    sequences.forEach(sequence => {
+        const spot = layout[sequence.id];
+        if (spot && Number.isFinite(spot.y)) lowest = Math.max(lowest, spot.y + 96);
+    });
+    return Math.max(280, Math.round(lowest + 16));
+}
+
+/* The first visit lays current palettes out in a grid. Later palettes that
+ * were not part of that free arrangement start at the top left, each on a
+ * higher layer than the one before, so the newest sits on top. */
+function placeNewPalettesFreely() {
+    const sequences = getColorSequences();
+    const layout = getFreePaletteLayout();
+    const placed = sequences.filter(sequence => layout[sequence.id] && Number.isFinite(layout[sequence.id].x) && Number.isFinite(layout[sequence.id].y));
+    if (!placed.length) {
+        sequences.forEach((sequence, index) => {
+            layout[sequence.id] = { x: (index % 2) * 168, y: Math.floor(index / 2) * 84, z: index + 1 };
+        });
+        saveFreePaletteLayout(layout);
+        return;
+    }
+    const fresh = sequences.filter(sequence => !layout[sequence.id] || !Number.isFinite(layout[sequence.id].x));
+    fresh.sort((a, b) => paletteCreatedAt(a) - paletteCreatedAt(b));
+    let layer = highestPaletteLayer(layout);
+    fresh.forEach(sequence => {
+        layer += 1;
+        layout[sequence.id] = { x: 0, y: 0, z: layer };
+    });
+    if (fresh.length) saveFreePaletteLayout(layout);
+}
+
+function pinNewPaletteToFront(id) {
+    const layout = getFreePaletteLayout();
+    layout[id] = { x: 0, y: 0, z: highestPaletteLayer(layout) + 1 };
+    saveFreePaletteLayout(layout);
+}
+
+function initPaletteRearrange() {
+    const $board = $("#palette-board");
+    if (!$board.length || $board.data("ui-sortable")) return;
+    $board.sortable({
+        items: "> .palette-tile",
+        cursor: "move",
+        tolerance: "pointer",
+        forcePlaceholderSize: true,
+        placeholder: "palette-tile palette-tile--placeholder",
+        start(event, ui) {
+            ui.placeholder.height(ui.helper.outerHeight());
+        },
+        update() {
+            commitPaletteOrderFromBoard();
+        }
+    });
+}
+
+function initPaletteFreeDrag() {
+    const $board = $("#palette-board");
+    $board.find(".palette-tile").each((_, el) => {
+        const $tile = $(el);
+        if ($tile.data("ui-draggable")) return;
+        $tile.draggable({
+            containment: "parent",
+            scroll: false,
+            start(event, ui) {
+                const layout = getFreePaletteLayout();
+                const layer = highestPaletteLayer(layout) + 1;
+                ui.helper.css("z-index", layer);
+            },
+            stop(event, ui) {
+                const id = ui.helper.attr("data-sequence-id");
+                const layout = getFreePaletteLayout();
+                layout[id] = {
+                    x: Math.max(0, Math.round(ui.position.left)),
+                    y: Math.max(0, Math.round(ui.position.top)),
+                    z: parseInt(ui.helper.css("z-index"), 10) || 1
+                };
+                saveFreePaletteLayout(layout);
+            }
+        });
+    });
+}
+
+function destroyPaletteRearrange() {
+    const $board = $("#palette-board");
+    if (!$board.length) return;
+    if ($board.data("ui-sortable")) $board.sortable("destroy");
+    $board.find(".palette-tile").each((_, el) => {
+        const $tile = $(el);
+        if ($tile.data("ui-draggable")) $tile.draggable("destroy");
+    });
+}
+
+function commitPaletteOrderFromBoard() {
+    const ids = $("#palette-board .palette-tile").map((_, el) => el.getAttribute("data-sequence-id")).get();
+    const sequences = getColorSequences();
+    const byId = new Map(sequences.map(sequence => [sequence.id, sequence]));
+    const next = ids.map(id => byId.get(id)).filter(Boolean);
+    sequences.forEach(sequence => { if (ids.indexOf(sequence.id) === -1) next.push(sequence); });
+    saveColorSequences(next);
+    rememberPaletteOrder(next);
+}
+
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character])); }
+function findSequence(sequences, id) { return sequences.find(sequence => sequence.id === id); }
 function updateSequences(mutator) { const sequences = getColorSequences(); mutator(sequences); saveColorSequences(sequences); openColorSequenceSettings(); }
-function updateSequenceName(index, name) { updateSequences(sequences => { sequences[index].name = name.trim() || "Untitled sequence"; }); }
-function updateSequenceColor(index, colorIndex, color) { updateSequences(sequences => { sequences[index].colors[colorIndex] = color; }); }
-function addSequenceColor(index) { updateSequences(sequences => { sequences[index].colors.push("#ffffff"); }); }
-function deleteSequenceColor(index, colorIndex) { updateSequences(sequences => { if (sequences[index].colors.length > 1) sequences[index].colors.splice(colorIndex, 1); }); }
-function addColorSequence() { updateSequences(sequences => { sequences.push({ id: "sequence-" + Date.now(), name: "New sequence", colors: ["#fef3c7", "#dbeafe", "#dcfce7"] }); }); }
-function deleteColorSequence(index) { updateSequences(sequences => { if (sequences.length > 1) sequences.splice(index, 1); }); }
+function updateSequenceName(id, name) { updateSequences(sequences => { const sequence = findSequence(sequences, id); if (sequence) sequence.name = name.trim() || "Untitled sequence"; }); }
+function updateSequenceColor(id, colorIndex, color) { updateSequences(sequences => { const sequence = findSequence(sequences, id); if (sequence) sequence.colors[colorIndex] = color; }); }
+function addSequenceColor(id) { updateSequences(sequences => { const sequence = findSequence(sequences, id); if (sequence) sequence.colors.push("#ffffff"); }); }
+function deleteSequenceColor(id, colorIndex) { updateSequences(sequences => { const sequence = findSequence(sequences, id); if (sequence && sequence.colors.length > 1) sequence.colors.splice(colorIndex, 1); }); }
+function addColorSequence() {
+    const palette = { id: "sequence-" + Date.now(), name: "New sequence", colors: ["#fef3c7", "#dbeafe", "#dcfce7"] };
+    updateSequences(sequences => {
+        sequences.push(palette);
+        if (window.paletteSettingsMode === "rearrange") rememberPaletteOrder(sequences);
+        if (window.paletteSettingsMode === "free") pinNewPaletteToFront(palette.id);
+    });
+}
+function deleteColorSequence(id) { updateSequences(sequences => { if (sequences.length > 1) { const index = sequences.findIndex(sequence => sequence.id === id); if (index >= 0) sequences.splice(index, 1); } }); }
 
 function cardContentHtml($card) {
     const $copy = $card.clone();
