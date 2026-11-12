@@ -67,6 +67,7 @@ function loadBodyHTML(localStorageKey) {
     if(html) {
         $(".grid").html(html);
         fixLayoutHandles();
+        if (typeof reapplyCurrentBoxMode === "function") reapplyCurrentBoxMode();
         window.PERSIST.pollFile = localStorageKey;
         window.history.pushState("","", "#"+localStorageKey);
         window.document.title = "MOS - "+localStorageKey
@@ -95,4 +96,5 @@ function importBodyHTML(importedContents) {
     console.log(importedContents);
     $(".grid").html(importedContents);
     fixLayoutHandles();
+    if (typeof reapplyCurrentBoxMode === "function") reapplyCurrentBoxMode();
 }

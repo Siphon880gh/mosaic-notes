@@ -74,6 +74,10 @@ html {
     border: 5px solid transparent;
 }
 
+.grid.is-free-arrange {
+    position: relative;
+}
+
 .grid-item {
     border: 1px solid black;
     overflow: hidden;

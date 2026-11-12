@@ -51,6 +51,8 @@ $(()=>{
     let hash = window.location.hash.length?window.location.hash.substr(1):"";
     if(hash) {
         loadBodyHTML(hash)
+    } else if (loadDraftCanvas()) {
+        // The arranged sheet from the last visit, including free positions.
     } else {
         resetCanvas(true); // Reset to starter boxes, so not empty
     }
@@ -186,6 +188,8 @@ $(()=>{
         });
     }
     initSort();
+    restoreBoxMode();
+    window.addEventListener("beforeunload", rememberArrangement);
 
     // Future proof persisting boxes. Would find the last box, however can add more implementations as necessary.
     window.lastBox = getLastItemIfExists();
@@ -1020,6 +1024,7 @@ function cloneCardToNeighbor(kind) {
     if (kind === "content" || kind === "both") $target.html('<span class="handle-rearrange ui-icon ui-icon-arrow-4-diag"></span>' + cardContentHtml($source));
     applyCardSequenceColor($target);
     showCardColorStrip($target);
+    if (isFreeArrange()) pinCardToFreeFront($target);
     window.lastBox = $target;
     closeColorDialog();
     displayMessage("Card cloned", kind === "both" ? "A new card was created with its style and content." : (kind === "style" ? "A new card was created with its style." : "A new card was created with its content."), "green");
@@ -1150,7 +1155,7 @@ function changeBoxModeVisual() {
     let cycled = window.cycledCornerMode;
     cycled = parseInt(cycled);
     cycled += 1;
-    cycled = cycled % 3;
+    cycled = cycled % 4;
 
     // $indicator.attr("data-cycled", cycled);
     window.cycledCornerMode = cycled;
@@ -1168,14 +1173,75 @@ function changeBoxModeVisual() {
             changeBoxMode("rearrange");
             console.log("-> rearrange")
             break;
+        case 3:
+            changeBoxMode("free");
+            console.log("-> rearrange freely")
+            break;
     }
     syncBoxModeLabel();
+    localStorage.setItem(BOX_MODE_STORAGE_KEY, boxModeName(cycled));
+}
+
+const BOX_MODE_STORAGE_KEY = "mosaic_notes___box_mode";
+const CANVAS_DRAFT_KEY = "mosaic_notes___draft";
+const BOX_MODES = ["plain", "resizable", "rearrange", "free"];
+
+function boxModeName(index) {
+    return BOX_MODES[index] || "plain";
+}
+
+function persistDraft() {
+    try {
+        localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify({
+            mode: boxModeName(window.cycledCornerMode || 0),
+            html: $(".grid").html()
+        }));
+    } catch (error) { /* The sheet can be large once pictures are pasted in. */ }
+}
+
+function rememberArrangement() {
+    persistDraft();
+    if (window.PERSIST && window.PERSIST.pollFile) saveBodyHTML(window.PERSIST.pollFile);
+}
+
+function loadDraftCanvas() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CANVAS_DRAFT_KEY));
+        if (!saved || typeof saved.html !== "string" || !saved.html.trim()) return false;
+        $(".grid").html(saved.html);
+        fixLayoutHandles();
+        if (BOX_MODES.indexOf(saved.mode) >= 0) localStorage.setItem(BOX_MODE_STORAGE_KEY, saved.mode);
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
+function clearDraft() {
+    localStorage.removeItem(CANVAS_DRAFT_KEY);
 }
 
 function syncBoxModeLabel() {
-    const names = ["Plain", "Resize", "Rearrange"];
+    const names = ["Plain", "Resize", "Rearrange", "Rearrange freely"];
     const label = document.getElementById("box-mode-label");
     if (label) label.textContent = names[window.cycledCornerMode] || "Plain";
+}
+
+function restoreBoxMode() {
+    const saved = localStorage.getItem(BOX_MODE_STORAGE_KEY);
+    const index = BOX_MODES.indexOf(saved);
+    if (index < 0) {
+        leaveFreeArrange();
+        return;
+    }
+    window.cycledCornerMode = index;
+    changeBoxMode(BOX_MODES[index]);
+    syncBoxModeLabel();
+}
+
+function reapplyCurrentBoxMode() {
+    changeBoxMode(boxModeName(window.cycledCornerMode || 0));
+    syncBoxModeLabel();
 }
 
 /**
@@ -1186,9 +1252,7 @@ function syncBoxModeLabel() {
  * 
  */
 function reassertBoxModeVisual() {
-    const cycled = window.cycledCornerMode || 0;
-    const modes = ["plain", "resizable", "rearrange"];
-    changeBoxMode(modes[cycled] || "plain");
+    changeBoxMode(boxModeName(window.cycledCornerMode || 0));
 }
 
 
@@ -1232,6 +1296,21 @@ function changeBoxMode(mode) {
                 `
             )
             break;
+        case "free":
+            $("#box-mode").html(
+                `
+                    .grid-item .handle-rearrange {
+                        display: block !important;
+                    }
+
+                    .grid-item .ui-resizable-e,
+                    .grid-item .ui-resizable-s,
+                    .grid-item .ui-resizable-se {
+                        display: none !important;
+                    }
+                `
+            )
+            break;
         case "plain":
             $("#box-mode").html(
                 `
@@ -1250,7 +1329,142 @@ function changeBoxMode(mode) {
         default:
     }
 
+    if (mode === "free") enterFreeArrange();
+    else leaveFreeArrange();
+
 } // changeBoxMode
+
+function isFreeArrange() {
+    return $(".grid").hasClass("is-free-arrange");
+}
+
+function cardFreeSpot(el) {
+    const x = parseFloat(el.getAttribute("data-free-x"));
+    const y = parseFloat(el.getAttribute("data-free-y"));
+    const z = parseInt(el.getAttribute("data-free-z"), 10);
+    if (Number.isNaN(x) || Number.isNaN(y)) return null;
+    return { x, y, z: Number.isNaN(z) ? 1 : z };
+}
+
+function maxFreeZ() {
+    let max = 0;
+    document.querySelectorAll(".grid > .grid-item").forEach(el => {
+        const spot = cardFreeSpot(el);
+        if (spot) max = Math.max(max, spot.z);
+    });
+    return max;
+}
+
+function snapshotFreePositions() {
+    const grid = document.querySelector(".grid");
+    if (!grid) return;
+    const origin = grid.getBoundingClientRect();
+    grid.querySelectorAll(":scope > .grid-item").forEach((el, index) => {
+        if (cardFreeSpot(el)) return;
+        const rect = el.getBoundingClientRect();
+        el.setAttribute("data-free-x", Math.round(rect.left - origin.left + grid.scrollLeft));
+        el.setAttribute("data-free-y", Math.round(rect.top - origin.top + grid.scrollTop));
+        el.setAttribute("data-free-z", String(index + 1));
+    });
+}
+
+/* Cards created since the last free arrangement have no saved spot.
+ * They start at the top left, each on a higher layer than the last. */
+function placeUnpinnedCardsAtFront() {
+    const fresh = [...document.querySelectorAll(".grid > .grid-item")].filter(el => !cardFreeSpot(el));
+    let layer = maxFreeZ();
+    fresh.forEach(el => {
+        layer += 1;
+        el.setAttribute("data-free-x", "0");
+        el.setAttribute("data-free-y", "0");
+        el.setAttribute("data-free-z", String(layer));
+    });
+}
+
+function applyFreePositions() {
+    document.querySelectorAll(".grid > .grid-item").forEach(el => {
+        const spot = cardFreeSpot(el);
+        if (!spot) return;
+        el.style.position = "absolute";
+        el.style.left = spot.x + "px";
+        el.style.top = spot.y + "px";
+        el.style.zIndex = String(spot.z);
+    });
+}
+
+function bindFreeDrag($card) {
+    if ($card.data("ui-draggable")) $card.draggable("destroy");
+    $card.draggable({
+        handle: ".handle-rearrange",
+        containment: "parent",
+        scroll: true,
+        start(event, ui) {
+            const layer = maxFreeZ() + 1;
+            ui.helper.css("z-index", layer);
+        },
+        stop(event, ui) {
+            const el = ui.helper[0];
+            const x = Math.max(0, Math.round(ui.position.left));
+            const y = Math.max(0, Math.round(ui.position.top));
+            const z = parseInt(ui.helper.css("z-index"), 10) || 1;
+            el.setAttribute("data-free-x", x);
+            el.setAttribute("data-free-y", y);
+            el.setAttribute("data-free-z", z);
+            el.style.left = x + "px";
+            el.style.top = y + "px";
+            el.style.zIndex = String(z);
+            rememberArrangement();
+        }
+    });
+}
+
+function enterFreeArrange() {
+    const grid = document.querySelector(".grid");
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll(":scope > .grid-item")];
+    const anyPlaced = cards.some(cardFreeSpot);
+    const beforeHeight = grid.getBoundingClientRect().height;
+    const previousMin = grid.style.minHeight;
+    if (!anyPlaced) snapshotFreePositions();
+    else placeUnpinnedCardsAtFront();
+    grid.classList.add("is-free-arrange");
+    applyFreePositions();
+    if (!previousMin) {
+        grid.dataset.freeMin = "1";
+        grid.style.minHeight = Math.max(beforeHeight, 480) + "px";
+    }
+    if ($(grid).data("ui-sortable")) $(grid).sortable("disable");
+    cards.forEach(el => bindFreeDrag($(el)));
+    rememberArrangement();
+}
+
+function leaveFreeArrange() {
+    const grid = document.querySelector(".grid");
+    if (!grid) return;
+    grid.querySelectorAll(":scope > .grid-item").forEach(el => {
+        const $el = $(el);
+        if ($el.data("ui-draggable")) $el.draggable("destroy");
+        el.style.position = "";
+        el.style.left = "";
+        el.style.top = "";
+        el.style.zIndex = "";
+    });
+    if (grid.dataset.freeMin) {
+        grid.style.minHeight = "";
+        delete grid.dataset.freeMin;
+    }
+    grid.classList.remove("is-free-arrange");
+    if ($(grid).data("ui-sortable")) $(grid).sortable("enable");
+}
+
+function pinCardToFreeFront($card) {
+    const layer = maxFreeZ() + 1;
+    $card.attr({ "data-free-x": 0, "data-free-y": 0, "data-free-z": layer });
+    if (!isFreeArrange()) return;
+    $card.css({ position: "absolute", left: "0px", top: "0px", zIndex: layer });
+    bindFreeDrag($card);
+    rememberArrangement();
+}
 
 /**
  * 
@@ -1330,6 +1544,7 @@ function addBox(width = "130px", height = "100px", html = "&nbsp;") {
     const $box = $(`<div class="grid-item unreset rounded-lg" contenteditable="true" style="width:${width}; height:${height}">${html}</div>`);
     $(".grid").append($box);
     window.lastBox = $box;
+    if (isFreeArrange()) pinCardToFreeFront($box);
     applyCardSequenceColor($box);
     showCardColorStrip($box);
     $box.trigger("focus")
@@ -1361,6 +1576,7 @@ function deleteLastBox() {
         closeMenu();
         // Keep the open file in sync so the card doesn't come back on reload.
         if (window.PERSIST.pollFile) saveBodyHTML(window.PERSIST.pollFile);
+        rememberArrangement();
         displayMessage("Card deleted", "", "green", 1200);
     });
 }
@@ -1379,6 +1595,7 @@ function clearCanvas() {
         window.lastBox = null;
         closeMenu();
         window.PERSIST.pollFile = "";
+        clearDraft();
         if (deleteFile) {
             deleteSavedFile(fileName);
             displayMessage("Canvas cleared", `Saved file “${fileName}” was deleted.`, "green");
@@ -1412,6 +1629,7 @@ function resetCanvas(force) {
         window.lastBox = getLastItemIfExists();
         closeMenu();
         window.PERSIST.pollFile = "";
+        clearDraft();
     }
 }
 
