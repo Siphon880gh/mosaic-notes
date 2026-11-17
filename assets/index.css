@@ -31,8 +31,9 @@ html {
 
 body {
     /* padding: 5px; */
-    width: 8.5in;
-    min-height: 11in;
+    width: 100vw;
+    min-height: 100vh;
+    max-height: 150vh;
     border-radius: .5rem;
     border: 1px solid rgba(125, 125, 125, .5);
     margin: 76px auto 5px;
@@ -66,10 +67,14 @@ html {
 
 .grid {
     display: flex;
-    flex-flow: row wrap;
+    flex-flow: column wrap;
     justify-content: flex-start;
     align-items: flex-start;
     align-content: flex-start;
+    min-width: 100vw;
+    min-height: 100vh;
+    max-height: 100vh;
+    overflow: scroll;
     padding-right: 60px;
     border: 5px solid transparent;
 }

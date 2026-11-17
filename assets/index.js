@@ -123,9 +123,8 @@ $(()=>{
         })
     })
 
-    // Load last saved page view
-    const hasSavedPageView = localStorage.getItem("mosaic_notes___page_view");
-    if(hasSavedPageView) changePageView(hasSavedPageView)
+    // Load last saved page view. Mosaic screen is the default and the first stop.
+    changePageView(savedPageView())
     // $("body").css("border", "1px solid rgba(125, 125, 125, .5);");
     // $("html").addClass("bg-gradient-to-r from-gray-400 to-gray-100");
     $("html").css("opacity", 1);
@@ -1472,14 +1471,40 @@ function pinCardToFreeFront($card) {
  */
 
 window.pageView = 0;
+
+/** Older builds stored printing paper, mosaic paper, mosaic screen as 0, 1, 2. */
+function savedPageView() {
+    const orderKey = "mosaic_notes___page_view_order";
+    const stored = localStorage.getItem("mosaic_notes___page_view");
+    if (localStorage.getItem(orderKey) !== "screen-first") {
+        localStorage.setItem(orderKey, "screen-first");
+        if (stored === null) return 0;
+        const legacy = { "0": 1, "1": 2, "2": 0 };
+        return legacy[stored] ?? 0;
+    }
+    return stored === null ? 0 : stored;
+}
+
 function changePageView(at=-1) {
     if(at===-1) window.pageView++;
     else window.pageView = parseInt(at);
 
     switch(window.pageView) {
         case 0:
+            $("body").css("width", "100vw")
+            $("body").css("min-height", "100vh")
+            $("body").css("max-height", "150vh")
+            $(".grid").css("min-width", "100vw")
+            $(".grid").css("min-height", "100vh")
+            $(".grid").css("max-height", "100vh")
+            $(".grid").css("flex-flow", "column wrap")
+            $(".grid").css("overflow", "scroll")
+            console.log("Changed view to: Mosaic Screen")
+            localStorage.setItem("mosaic_notes___page_view", 0)
+            break;
+        case 1:
             $("body").css("width", "8.5in")
-            $("body").css("max-height", "11in")
+            $("body").css("min-height", "11in")
             $("body").css("max-height", "1200vh")
             $(".grid").css("min-width", "8.5in")
             $(".grid").css("min-height", "11in")
@@ -1487,10 +1512,11 @@ function changePageView(at=-1) {
             $(".grid").css("flex-flow", "row wrap")
             $(".grid").css("overflow", "scroll")
             console.log("Changed view to: Printing Paper")
-            localStorage.setItem("mosaic_notes___page_view", 0)
+            localStorage.setItem("mosaic_notes___page_view", 1)
             break;
-        case 1:
+        case 2:
             $("body").css("width", "8.5in")
+            $("body").css("min-height", "11in")
             $("body").css("max-height", "11in")
             $(".grid").css("min-width", "8.5in")
             $(".grid").css("min-height", "11in")
@@ -1498,18 +1524,6 @@ function changePageView(at=-1) {
             $(".grid").css("flex-flow", "column wrap")
             $(".grid").css("overflow", "scroll");
             console.log("Changed view to: Mosaic Paper")
-            localStorage.setItem("mosaic_notes___page_view", 1)
-            break;
-        case 2:
-            $("body").css("width", "100vw")
-            $("body").css("min-height", "100vh")
-            $("body").css("max-height", "150vh")
-            $(".grid").css("min-width", "100vw")
-            $(".grid").css("min-height", "100vh")
-            $(".grid").css("max-height", "100vh") // Previously 150vh
-            $(".grid").css("flex-flow", "column wrap")
-            $(".grid").css("overflow", "scroll")
-            console.log("Changed view to: Mosaic Screen")
             localStorage.setItem("mosaic_notes___page_view", 2)
             break;
         default:
@@ -1521,9 +1535,9 @@ function changePageView(at=-1) {
 }
 
 function syncPageViewLabel() {
-    const names = ["Printing paper", "Mosaic paper", "Mosaic screen"];
+    const names = ["Mosaic screen", "Printing paper", "Mosaic paper"];
     const label = document.getElementById("page-view-label");
-    if (label) label.textContent = names[window.pageView] || "Printing paper";
+    if (label) label.textContent = names[window.pageView] || "Mosaic screen";
 }
 
 function toggleEditPreview() {
