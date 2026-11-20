@@ -75,11 +75,22 @@
         syncHintVisibility();
     }
 
+    function suppressCompactToast() {
+        var toast = document.getElementById("shortcut-panel");
+        if (typeof hideShortcutPanel === "function") {
+            hideShortcutPanel();
+        } else if (toast) {
+            toast.classList.remove("is-visible");
+            toast.setAttribute("aria-hidden", "true");
+        }
+    }
+
     function setListVisible(visible) {
         var bar = document.getElementById("shortcutsLowerThird");
         var next = Boolean(visible);
         listVisible = next;
         document.body.classList.toggle("shortcuts-list-visible", next);
+        if (next) suppressCompactToast();
         if (!bar) return;
         bar.hidden = !next;
         bar.classList.toggle("is-visible", next);
