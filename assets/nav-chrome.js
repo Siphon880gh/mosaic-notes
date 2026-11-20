@@ -1,6 +1,6 @@
 /* Navbar shortcut underlines and the bottom shortcut list.
-   Underline behavior follows grok-reference/shortcuts/nutrients-underline/.
-   The list panel follows grok-reference/shortcuts/rehearse-panel/.
+   Underline behavior follows agents-reference/shortcuts/nutrients-underline/.
+   The list panel follows agents-reference/shortcuts/rehearse-panel/.
    This file is separate so it does not mix with other in-progress Mosaic edits. */
 (function () {
     "use strict";
