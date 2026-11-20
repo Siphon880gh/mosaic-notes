@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="assets/themes/medium-editor/flat.plain.min.css">
     <link rel="stylesheet" href="assets/themes/tailwindcss/unreset.css">
     <link rel="stylesheet" href="assets/index.css"></link>
+    <link rel="stylesheet" href="assets/nav-chrome.css">
 
 
 
@@ -51,6 +52,16 @@
 
 
 <body class="bg-white grid-dynamically-expand">
+    <svg class="app-icon-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+        <symbol id="icon-nav-open" viewBox="0 0 16 16"><path fill="currentColor" d="M1.5 3.25A1.75 1.75 0 0 1 3.25 1.5h3.2L7.9 3h5.85A1.25 1.25 0 0 1 15 4.25v8.5A1.25 1.25 0 0 1 13.75 14H2.25A1.25 1.25 0 0 1 1 12.75V3.25Zm1.5.25v9.25h10.75V4.5H7.48L5.93 3H3.25a.25.25 0 0 0-.25.25Z"/></symbol>
+        <symbol id="icon-nav-print" viewBox="0 0 16 16"><path fill="currentColor" d="M4 2.5h8V5H4V2.5ZM3 6h10a2 2 0 0 1 2 2v4h-2.5v2.5h-7V12H1V8a2 2 0 0 1 2-2Zm1.5 6.5h7V11h-7v1.5ZM3 9.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z"/></symbol>
+        <symbol id="icon-nav-colors" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5a6.5 6.5 0 0 0-1.1 12.9c.6.1.9-.2.9-.6v-.7c-2.5.5-3-1.2-3-1.2-.4-.9-1-1.1-1-1.1-.8-.6.1-.5.1-.5.9.1 1.4 1 1.4 1 .8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.2-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8 1-2.4-.1-.3-.4-1.2.1-2.4 0 0 .8-.3 2.5 1a8.6 8.6 0 0 1 4.6 0c1.7-1.3 2.5-1 2.5-1 .5 1.2.2 2.1.1 2.4.6.6 1 1.4 1 2.4 0 3.5-2.1 4.3-4.1 4.5.3.3.6.9.6 1.8v1.1c0 .4.3.7.9.6A6.5 6.5 0 0 0 8 1.5Z"/></symbol>
+        <symbol id="icon-nav-layout" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5h5.25V7H2V2.5Zm6.75 0H14V7H8.75V2.5ZM2 8.5h5.25V13.5H2V8.5Zm6.75 0H14v5H8.75v-5Z"/></symbol>
+        <symbol id="icon-nav-more" viewBox="0 0 16 16"><path fill="currentColor" d="M3 8a1.25 1.25 0 1 1 2.5 0A1.25 1.25 0 0 1 3 8Zm3.75 0A1.25 1.25 0 1 1 8 9.25 1.25 1.25 0 0 1 6.75 8Zm3.75 0A1.25 1.25 0 1 1 11.75 9.25 1.25 1.25 0 0 1 10.5 8Z"/></symbol>
+        <symbol id="icon-nav-new" viewBox="0 0 16 16"><path fill="currentColor" d="M3.5 2.5h6.2L13 5.8V13a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Zm6 1v2.7H12L9.5 3.5ZM7.25 7v2.25H5v1.5h2.25V13h1.5v-2.25H11v-1.5H8.75V7h-1.5Z"/></symbol>
+        <symbol id="icon-nav-palette" viewBox="0 0 16 16"><path fill="currentColor" d="M2.5 3.5h11v8.25A1.25 1.25 0 0 1 12.25 13H3.75A1.25 1.25 0 0 1 2.5 11.75V3.5Zm1.5 1.5v5.75h8V5H4Zm1.25 1.25h5.5v1.25h-5.5V6.25Z"/></symbol>
+    </svg>
+
     <!-- Success alert -->
     <figure id="msg" class="px-4 py-3" role="alert">
         <div class="flex justify-center text-center text-white">
@@ -65,11 +76,11 @@
     </figure>
 
     <div class="sheet-toolbar" id="sheet-toolbar">
-        <button type="button" id="btn-open-files" class="btn-quiet" onclick="openFilesPanel()">Open</button>
-        <button type="button" class="btn-quiet" onclick="window.print()">Print</button>
-        <button type="button" id="btn-card-colors" class="btn-quiet" title="Choose card colors · ⌘⇧↑/↓ cycles" onclick="openCardColorSwitch()">Colors</button>
+        <button type="button" id="btn-open-files" class="btn-quiet" data-app-shortcut="O" aria-keyshortcuts="O" onclick="openFilesPanel()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-open"></use></svg><span class="app-nav__label">Open</span><span class="app-nav__shortcut" aria-hidden="true">O</span></button>
+        <button type="button" id="btn-print" class="btn-quiet" data-app-shortcut="P" aria-keyshortcuts="P" onclick="window.print()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-print"></use></svg><span class="app-nav__label">Print</span><span class="app-nav__shortcut" aria-hidden="true">P</span></button>
+        <button type="button" id="btn-card-colors" class="btn-quiet" data-app-shortcut="C" aria-keyshortcuts="C" title="Choose card colors · ⌘⇧↑/↓ cycles" onclick="openCardColorSwitch()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-colors"></use></svg><span class="app-nav__label">Colors</span><span class="app-nav__shortcut" aria-hidden="true">C</span></button>
         <div class="tool-drawer">
-            <button type="button" class="btn-quiet drawer-toggle" id="btn-more-options" aria-expanded="false" aria-controls="drawer-more" onclick="toggleDrawer('drawer-more')">More</button>
+            <button type="button" class="btn-quiet drawer-toggle" id="btn-more-options" data-app-shortcut="M" aria-keyshortcuts="M" aria-expanded="false" aria-controls="drawer-more" onclick="toggleDrawer('drawer-more')"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-more"></use></svg><span class="app-nav__label">More</span><span class="app-nav__shortcut" aria-hidden="true">M</span></button>
             <div id="drawer-more" class="drawer-panel" hidden>
                 <div class="drawer-group">
                     <button type="button" class="drawer-heading-btn" aria-expanded="false" onclick="toggleDrawerGroup(this)"><span class="drawer-heading-label"><span class="fa-solid fa-pen" aria-hidden="true"></span>Write</span></button>
@@ -125,15 +136,39 @@
                 <button type="button" id="btn-get-started" class="drawer-action drawer-action--foot" onclick="startGetStartedTour()"><span class="drawer-heading-label"><span class="fa-solid fa-flag" aria-hidden="true"></span>Get started</span></button>
             </div>
         </div>
-        <button type="button" id="btn-new-text-card" class="btn-ink" onclick="addBox()">New text card</button>
+        <button type="button" id="btn-new-text-card" class="btn-ink" data-app-shortcut="N" aria-keyshortcuts="N" onclick="addBox()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-new"></use></svg><span class="app-nav__label">New text card</span><span class="app-nav__shortcut" aria-hidden="true">N</span></button>
     </div>
 
-    <button class="fa fa-solid fa-terminal cursor-pointer hover:text-green-600 hover:border-red-600" aria-label="Command palette" title="Command palette" onclick='commandPromptUserOpen(event)'></button>
+    <button type="button" id="btn-command-palette" class="app-nav-command fa fa-solid fa-terminal cursor-pointer hover:text-green-600 hover:border-red-600" data-app-shortcut="⇧P" aria-keyshortcuts="Control+Shift+P Meta+Shift+P" aria-label="Command palette" title="Command palette · ⌘⇧P" onclick="commandPromptUserOpen(event)"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-palette"></use></svg><span class="app-nav__shortcut" aria-hidden="true">⇧P</span></button>
     <aside id="shortcut-panel" class="shortcut-panel" aria-live="polite" aria-hidden="true">
         <span class="shortcut-panel__key" id="shortcut-panel-key">⌘</span>
         <span id="shortcut-panel-copy">Resize cards</span>
         <span class="shortcut-panel__hint" id="shortcut-panel-hint">Hold ⌘⇧ to reposition</span>
     </aside>
+
+    <div id="shortcutsLowerThird" class="shortcuts-lower-third" hidden aria-hidden="true">
+        <div class="shortcuts-panel">
+            <ul class="shortcuts-list">
+                <li><span class="shortcuts-list__keys"><kbd>O</kbd></span><span class="shortcuts-list__label">Open files</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>P</kbd></span><span class="shortcuts-list__label">Print</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>C</kbd></span><span class="shortcuts-list__label">Colors</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>L</kbd></span><span class="shortcuts-list__label">Layout</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>M</kbd></span><span class="shortcuts-list__label">More</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>N</kbd></span><span class="shortcuts-list__label">New text card</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><span class="shortcuts-list__or">or</span><kbd>Ctrl</kbd></span><span class="shortcuts-list__label">Resize cards (hold)</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⇧</kbd></span><span class="shortcuts-list__label">Reposition cards (hold)</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd></span><span class="shortcuts-list__label">Command palette</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>E</kbd></span><span class="shortcuts-list__label">Edit / Preview</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>N</kbd></span><span class="shortcuts-list__label">New box</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>T</kbd></span><span class="shortcuts-list__label">Duplicate box</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>↑</kbd><span class="shortcuts-list__or">/</span><kbd>↓</kbd></span><span class="shortcuts-list__label">Cycle card color</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>D</kbd></span><span class="shortcuts-list__label">Clone to adjacent card</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>⌫</kbd></span><span class="shortcuts-list__label">Delete box</span></li>
+                <li><span class="shortcuts-list__keys"><kbd>⌘</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌫</kbd></span><span class="shortcuts-list__label">Clear canvas</span></li>
+            </ul>
+        </div>
+    </div>
+
     <!-- Box settings -->
 
     <main class="grid">
@@ -318,6 +353,7 @@
     <script src="assets/persist.js"></script>
     <script src="assets/files-ui.js"></script>
     <script src="assets/tour.js"></script>
+    <script src="assets/nav-chrome.js"></script>
 
 </body>
 
