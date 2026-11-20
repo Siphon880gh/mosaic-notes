@@ -1,0 +1,186 @@
+/* Navbar icons, shortcut underlines, and the bottom shortcut list.
+   Ported from grok-reference/navbar-icons, grok-reference/shortcuts/nutrients-underline,
+   and grok-reference/shortcuts/rehearse-panel, adapted to Mosaic Notes. */
+
+.app-icon-symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.btn-quiet,
+.btn-ink,
+#btn-command-palette {
+    position: relative;
+}
+
+.btn-quiet,
+.btn-ink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+}
+
+.app-nav__icon {
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: 0 0 auto;
+    fill: currentColor;
+}
+
+.app-nav__label {
+    display: inline;
+}
+
+.app-nav__shortcut {
+    display: none !important;
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    z-index: 1;
+    box-sizing: border-box;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    padding: 0 2px;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #f7f4ee;
+    background: #166534;
+    border: 1px solid #14532d;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+}
+
+body.app-nav-shortcuts-visible [data-app-shortcut] > .app-nav__shortcut {
+    display: inline-flex !important;
+}
+
+body.app-nav-shortcuts-visible .app-nav__key {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+
+body.app-nav-shortcuts-visible .app-nav__btn--key-full > .app-nav__shortcut {
+    display: none !important;
+}
+
+#btn-command-palette.app-nav-command {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shortcuts-lower-third {
+    position: fixed;
+    z-index: 93;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+    background: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 180ms ease, transform 220ms ease;
+    visibility: hidden;
+}
+
+.shortcuts-lower-third[hidden] {
+    display: flex !important;
+}
+
+.shortcuts-lower-third.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.shortcuts-panel {
+    width: max-content;
+    max-width: min(38rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(28, 25, 21, 0.28);
+    border-radius: 6px;
+    background: rgba(247, 244, 238, 0.97);
+    color: #1c1915;
+    box-shadow: 0 8px 24px rgba(28, 25, 21, 0.18);
+}
+
+.shortcuts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shortcuts-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.55rem;
+    font-size: 0.82rem;
+    line-height: 1.25;
+}
+
+.shortcuts-list__keys {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.28rem;
+    white-space: nowrap;
+}
+
+.shortcuts-panel kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.45rem;
+    min-height: 1.45rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid #1c1915;
+    border-radius: 2px;
+    background: #1c1915;
+    color: #f7f4ee;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.shortcuts-list__or {
+    color: #57534e;
+    font-size: 0.7rem;
+    font-style: italic;
+}
+
+.shortcuts-list__label {
+    color: #44403c;
+    font-style: italic;
+}
+
+/* Lift the existing contextual shortcut pill above the new list. */
+body.shortcuts-list-visible .shortcut-panel {
+    bottom: 11.5rem;
+}
+
+@media (max-width: 520px) {
+    body.shortcuts-list-visible .shortcut-panel {
+        bottom: 14rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shortcuts-lower-third {
+        transition: none;
+    }
+}
