@@ -75,6 +75,15 @@
         </div>
     </figure>
 
+    <div class="sheet-identity" data-app-about>
+        <span class="app-about__name">Mosaic Notes</span>
+        <span class="app-about__sep" aria-hidden="true"></span>
+        <button type="button" class="app-about__btn" id="btn-app-about" data-app-about-toggle aria-expanded="false" aria-controls="app-about-tip" aria-haspopup="dialog" title="What Mosaic Notes is for" aria-label="What Mosaic Notes is for"><span aria-hidden="true">i</span></button>
+        <div class="app-about__tip" id="app-about-tip" role="dialog" aria-labelledby="app-about-heading" hidden>
+            <h2 id="app-about-heading">Sort notes from Upnote, Evernote, and apps like them</h2>
+            <p>When too many ideas show up at once, drop them on this board. Drag cards, color-code them, and line them into columns until the pile makes sense — then take the sorted notes back to Upnote, Evernote, or wherever you keep them.</p>
+        </div>
+    </div>
     <div class="sheet-toolbar" id="sheet-toolbar">
         <button type="button" id="btn-open-files" class="btn-quiet" data-app-shortcut="O" aria-keyshortcuts="O" onclick="openFilesPanel()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-open"></use></svg><span class="app-nav__label">Open</span><span class="app-nav__shortcut" aria-hidden="true">O</span></button>
         <button type="button" id="btn-print" class="btn-quiet" data-app-shortcut="P" aria-keyshortcuts="P" onclick="window.print()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-print"></use></svg><span class="app-nav__label">Print</span><span class="app-nav__shortcut" aria-hidden="true">P</span></button>
