@@ -320,7 +320,7 @@ $(() => {
     });
     document.addEventListener("click", (event) => {
         if (document.body.classList.contains("is-touring")) return;
-        if (event.target.closest && event.target.closest(".sheet-toolbar, .files-panel, .tour-confirm, #tour")) return;
+        if (event.target.closest && event.target.closest(".sheet-toolbar, .sheet-identity, .files-panel, .tour-confirm, #tour")) return;
         forceCloseMenu();
     });
     document.addEventListener("keydown", (event) => {
@@ -1915,3 +1915,28 @@ function commandPromptProcessor(cmd) {
         }
     }
 } // commandPromptProcessor
+
+(function bindAppAbout() {
+    var wrap = document.querySelector("[data-app-about]");
+    if (!wrap) return;
+    var btn = wrap.querySelector("[data-app-about-toggle]");
+    var tip = wrap.querySelector(".app-about__tip");
+    if (!btn || !tip) return;
+
+    function setOpen(open) {
+        wrap.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        tip.hidden = !open;
+    }
+
+    btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setOpen(tip.hidden);
+    });
+    document.addEventListener("click", function (e) {
+        if (!wrap.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setOpen(false);
+    });
+})();
