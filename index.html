@@ -79,6 +79,8 @@
         <span class="app-about__name">Mosaic Notes</span>
         <span class="app-about__sep" aria-hidden="true"></span>
         <button type="button" class="app-about__btn" id="btn-app-about" data-app-about-toggle aria-expanded="false" aria-controls="app-about-tip" aria-haspopup="dialog" title="What Mosaic Notes is for" aria-label="What Mosaic Notes is for"><span aria-hidden="true">i</span></button>
+        <span class="app-about__sep" aria-hidden="true"></span>
+        <button type="button" id="btn-command-palette" class="app-nav-command fa fa-solid fa-terminal cursor-pointer hover:text-green-600 hover:border-red-600" data-app-shortcut="⇧P" aria-keyshortcuts="Control+Shift+P Meta+Shift+P" aria-label="Command palette" title="Command palette · ⌘⇧P" onclick="commandPromptUserOpen(event)"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-palette"></use></svg><span class="app-nav__shortcut" aria-hidden="true">⇧P</span></button>
         <div class="app-about__tip" id="app-about-tip" role="dialog" aria-labelledby="app-about-heading" hidden>
             <h2 id="app-about-heading">Sort notes from Upnote, Evernote, and apps like them</h2>
             <p>When too many ideas show up at once, drop them on this board. Drag cards, color-code them, and line them into columns until the pile makes sense — then take the sorted notes back to Upnote, Evernote, or wherever you keep them.</p>
@@ -148,7 +150,6 @@
         <button type="button" id="btn-new-text-card" class="btn-ink" data-app-shortcut="N" aria-keyshortcuts="N" onclick="addBox()"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-new"></use></svg><span class="app-nav__label">New text card</span><span class="app-nav__shortcut" aria-hidden="true">N</span></button>
     </div>
 
-    <button type="button" id="btn-command-palette" class="app-nav-command fa fa-solid fa-terminal cursor-pointer hover:text-green-600 hover:border-red-600" data-app-shortcut="⇧P" aria-keyshortcuts="Control+Shift+P Meta+Shift+P" aria-label="Command palette" title="Command palette · ⌘⇧P" onclick="commandPromptUserOpen(event)"><svg class="app-nav__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><use href="#icon-nav-palette"></use></svg><span class="app-nav__shortcut" aria-hidden="true">⇧P</span></button>
     <aside id="shortcut-panel" class="shortcut-panel" aria-live="polite" aria-hidden="true">
         <span class="shortcut-panel__key" id="shortcut-panel-key">⌘</span>
         <span id="shortcut-panel-copy">Resize cards</span>

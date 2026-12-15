@@ -584,6 +584,68 @@ div[role="dialog"][aria-describedby="command-prompt"] .ui-dialog-buttonset butto
     outline-offset: 2px;
 }
 
+/* Command palette trigger, moved into the name chip so it no longer
+   floats half off the left edge under the chip. */
+.sheet-identity #btn-command-palette.app-nav-command {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(28, 25, 21, 0.35);
+    border-radius: 50%;
+    background: #fffdf8;
+    color: #44403c;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* The old Font Awesome terminal glyph doubled up with the inline SVG icon. */
+.sheet-identity #btn-command-palette.fa-terminal::before {
+    content: none;
+}
+
+.sheet-identity #btn-command-palette .app-nav__icon {
+    width: 15px;
+    height: 15px;
+}
+
+.sheet-identity #btn-command-palette:hover,
+.sheet-identity #btn-command-palette:focus-visible {
+    color: #166534;
+    border-color: #166534;
+}
+
+.sheet-identity #btn-command-palette:focus-visible {
+    outline: 2px solid #166534;
+    outline-offset: 2px;
+}
+
+/* While a modifier is held, the shortcut hint (⇧P) sits inline
+   beside the icon as a small key cap, and the button widens into a pill. */
+.sheet-identity #btn-command-palette > .app-nav__shortcut {
+    position: static;
+    min-width: 0;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 10px;
+    box-shadow: none;
+}
+
+body.app-nav-shortcuts-visible .sheet-identity #btn-command-palette.app-nav-command {
+    width: auto;
+    padding: 0 6px 0 7px;
+    gap: 4px;
+    border-radius: 999px;
+}
+
 .app-about__tip {
     position: absolute;
     top: calc(100% + 10px);
